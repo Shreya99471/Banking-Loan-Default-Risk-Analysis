@@ -1,0 +1,7 @@
+NAME_HOUSING_TYPE,applications,difficulty_count,difficulty_rate_pct,avg_income,median_income,avg_credit,avg_annuity,avg_age,avg_ext_score,share_of_applications_pct
+Rented apartment,4881,601,12.31,167460.21,148500.0,525562.49,25892.18,35.9,0.4535,1.59
+With parents,14840,1736,11.7,158651.07,135000.0,506478.16,24910.88,31.98,0.4428,4.83
+Municipal apartment,11183,955,8.54,168002.93,153000.0,599576.73,26956.59,45.41,0.5192,3.64
+Co-op apartment,1122,89,7.93,167651.32,148500.0,579700.7,26932.27,38.93,0.5008,0.36
+House / apartment,272868,21272,7.8,169227.72,148500.0,605169.32,27244.03,44.68,0.5136,88.73
+Office apartment,2617,172,6.57,187906.54,157500.0,626230.58,28446.61,41.61,0.5009,0.85

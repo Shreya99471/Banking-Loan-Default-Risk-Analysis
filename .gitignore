@@ -1,0 +1,27 @@
+# Python virtual environments & cache
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Large raw/processed dataset CSVs (do not push large raw data to GitHub)
+dataset/*.csv
+!dataset/README.md
+powerbi/dashboard_data/fact_loan_applications.csv
+
+# Environment variables & local secrets
+.env
+*.local.cnf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

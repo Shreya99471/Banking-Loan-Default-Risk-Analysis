@@ -1,0 +1,6 @@
+INCOME_CATEGORY,income_sort_order
+Low (<100K),1
+Lower-Mid (100K-150K),2
+Upper-Mid (150K-225K),3
+High (225K-350K),4
+Very High (350K+),5

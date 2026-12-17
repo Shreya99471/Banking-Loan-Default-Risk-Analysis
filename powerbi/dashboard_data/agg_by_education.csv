@@ -1,0 +1,6 @@
+NAME_EDUCATION_TYPE,applications,difficulty_count,difficulty_rate_pct,avg_income,median_income,avg_credit,avg_annuity,avg_age,avg_ext_score,share_of_applications_pct
+Lower secondary,3816,417,10.93,130079.36,112500.0,489748.56,22699.9,48.36,0.4718,1.24
+Secondary / secondary special,218391,19524,8.94,155158.51,135000.0,571193.39,25907.02,45.11,0.5025,71.02
+Incomplete higher,10277,872,8.48,181563.81,157500.0,566730.56,27276.68,34.48,0.4751,3.34
+Higher education,74863,4009,5.36,208652.05,180000.0,689950.46,30803.79,41.47,0.5355,24.34
+Academic degree,164,3,1.83,240009.15,211500.0,723515.62,32490.58,44.44,0.5367,0.05

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking &amp; Loan Risk Analysis Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <!-- Left Sidebar Navigation & Interactive Filters -->
+        <aside id="sidebar" class="sidebar" aria-label="Dashboard Navigation and Filters">
+            <div class="sidebar-brand">
+                <div class="brand-emblem" aria-hidden="true">BL</div>
+                <div>
+                    <div class="brand-title">LoanRisk Analytics</div>
+                    <div class="brand-subtitle">Portfolio Intelligence</div>
+                </div>
+                <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Navigation</div>
+                <a href="#section-kpis" class="nav-link active">Overview &amp; KPIs</a>
+                <a href="#section-core-charts" class="nav-link">Contract, Age &amp; Education</a>
+                <a href="#section-work-charts" class="nav-link">Occupation &amp; Employment</a>
+                <a href="#section-credit-charts" class="nav-link">Housing, Scores &amp; Credit</a>
+                <a href="#section-insights" class="nav-link">Business Insights</a>
+            </nav>
+
+            <div class="sidebar-filters">
+                <div class="filters-header">
+                    <span class="nav-label">Interactive Filters</span>
+                    <button id="resetFiltersBtn" type="button" class="reset-btn">Reset All</button>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterLoanType">Loan Type</label>
+                    <select id="filterLoanType" name="loan_type">
+                        <option value="All">All Loan Types</option>
+                        {% for item in filter_options.loan_types %}
+                        <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterGender">Gender</label>
+                    <select id="filterGender" name="gender">
+                        <option value="All">All Genders</option>
+                        {% for item in filter_options.genders %}
+                        <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterEducation">Education</label>
+                    <select id="filterEducation" name="education">
+                        <option value="All">All Education Levels</option>
+                        {% for item in filter_options.educations %}
+                        <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterAgeGroup">Age Group</label>
+                    <select id="filterAgeGroup" name="age_group">
+                        <option value="All">All Age Groups</option>
+                        {% for item in filter_options.age_groups %}
+                        <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterOccupation">Occupation</label>
+                    <select id="filterOccupation" name="occupation">
+                        <option value="All">All Occupations</option>
+                        {% for item in filter_options.occupations %}
+                        <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="data-badge">Source: application_train_cleaned.csv</div>
+                <p class="definition-note">
+                    <strong>TARGET = 0:</strong> No recorded payment difficulty.<br>
+                    <strong>TARGET = 1:</strong> Recorded payment difficulty.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation">&#9776;</button>
+                    <div>
+                        <h1>Banking &amp; Loan Risk Analysis Dashboard</h1>
+                        <p class="header-subtitle">
+                            Historical portfolio analysis of applicant profiles, credit scores, and recorded payment difficulties
+                        </p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div id="loadingIndicator" class="loading-pill hidden" role="status" aria-live="polite">
+                        Updating metrics...
+                    </div>
+                    <div id="activeSliceBadge" class="slice-badge">
+                        Portfolio View: All Applications
+                    </div>
+                </div>
+            </header>
+
+            <!-- Active Filters Summary Strip -->
+            <div id="activeFilterPills" class="active-filters-strip hidden"></div>
+
+            <!-- KPI Cards Section -->
+            <section id="section-kpis" class="dashboard-section" aria-label="Key Performance Indicators">
+                <div class="kpi-grid">
+                    <article class="kpi-card kpi-navy">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Applications</span>
+                            <span class="kpi-tag">Volume</span>
+                        </div>
+                        <div id="kpiTotalApps" class="kpi-value">--</div>
+                        <div id="kpiNoDiffSub" class="kpi-subtext">Loading portfolio volume...</div>
+                    </article>
+
+                    <article class="kpi-card kpi-teal">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Payment Difficulty Cases</span>
+                            <span class="kpi-tag">TARGET = 1</span>
+                        </div>
+                        <div id="kpiDiffCases" class="kpi-value">--</div>
+                        <div id="kpiAvgCreditSub" class="kpi-subtext">Recorded payment difficulty cases</div>
+                    </article>
+
+                    <article class="kpi-card kpi-gold">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Payment Difficulty Rate</span>
+                            <span class="kpi-tag">AVG(TARGET) &times; 100</span>
+                        </div>
+                        <div id="kpiDiffRate" class="kpi-value">--</div>
+                        <div id="kpiExtScoreSub" class="kpi-subtext">Portfolio observed rate</div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Row 1 & 2: Target Donut, Contract Type, Age Group, Education -->
+            <section id="section-core-charts" class="dashboard-section">
+                <div class="section-heading">
+                    <h2>Portfolio Distribution &amp; Demographic Breakdown</h2>
+                    <span class="section-meta">Rates calculated as mean(TARGET) &times; 100</span>
+                </div>
+
+                <div class="charts-grid two-col">
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>1. Application Distribution by TARGET</h3>
+                            <span class="chart-badge">Donut</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartTargetDonut"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>2. Payment Difficulty Rate by Loan Contract Type</h3>
+                            <span class="chart-badge">Contract Type</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartContractType"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>3. Payment Difficulty Rate by Age Group</h3>
+                            <span class="chart-badge">Age Cohort</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartAgeGroup"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>4. Payment Difficulty Rate by Education Level</h3>
+                            <span class="chart-badge">Education</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartEducation"></canvas>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Row 3: Occupation & Employment Experience -->
+            <section id="section-work-charts" class="dashboard-section">
+                <div class="section-heading">
+                    <h2>Occupation &amp; Employment Tenure Analysis</h2>
+                    <span class="section-meta">Sorted by observed payment difficulty rate &amp; tenure order</span>
+                </div>
+
+                <div class="charts-grid occupation-layout">
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>5. Payment Difficulty Rate by Occupation</h3>
+                            <span class="chart-badge">Horizontal Bar</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartOccupation"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>6. Payment Difficulty Rate by Employment Experience</h3>
+                            <span class="chart-badge">Tenure</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartEmployment"></canvas>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Row 4: Housing, External Credit Score, Average Loan Amount Comparison -->
+            <section id="section-credit-charts" class="dashboard-section">
+                <div class="section-heading">
+                    <h2>Housing, External Credit Scores &amp; Loan Amount Comparison</h2>
+                    <span class="section-meta">Includes explicit handling of missing external scores</span>
+                </div>
+
+                <div class="charts-grid three-col">
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>7. Payment Difficulty Rate by Housing Type</h3>
+                            <span class="chart-badge">Housing</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartHousing"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>8. Payment Difficulty Rate by EXT_SOURCE_MEAN Category</h3>
+                            <span class="chart-badge">Credit Score Band</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartExtScore"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="chart-card">
+                        <div class="chart-header">
+                            <h3>9. Average Loan Amount: TARGET 0 vs. TARGET 1</h3>
+                            <span class="chart-badge">AMT_CREDIT Comparison</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartLoanComparison"></canvas>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Dynamic Business Insights Section -->
+            <section id="section-insights" class="dashboard-section">
+                <div class="section-heading">
+                    <h2>Automated Portfolio Insights</h2>
+                    <span class="section-meta">Dynamically updated from active filters &bull; Correlation only (non-causal)</span>
+                </div>
+
+                <div id="insightsGrid" class="insights-grid"></div>
+
+                <div class="disclaimer-banner">
+                    <strong>Analytical Methodological Note:</strong> Statistics reflect historical application patterns in
+                    <code>application_train_cleaned.csv</code>. Observed differences across groups indicate statistical
+                    associations rather than causal relationships, and <code>TARGET = 1</code> denotes recorded payment
+                    difficulty rather than confirmed loan default.
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
